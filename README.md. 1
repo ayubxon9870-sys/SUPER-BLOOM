@@ -1,0 +1,43 @@
+# 🌱 SUPER BLOOM PLANE AI HELPER
+
+Welcome to SUPER BLOOM PLANE AI HELPER!
+
+A personal AI assistant built with Python, HTML, CSS, and JavaScript.
+
+## ✨ Features
+
+- AI Chat
+- Chat History
+- Sleep & Wake System
+- Dreams
+- Feelings
+- Projects
+- Memory
+- Voice Assistant
+- Control Center
+- Models
+- Plugins
+- Files
+- AI Group Chat
+- Settings
+
+## 🧠 AI Engine
+
+The local version uses Ollama with the `llama3.2:3b` model.
+
+## 💻 Technologies
+
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
+- Ollama
+
+## 🚀 Project Goal
+
+Make SUPER BLOOM accessible online while preserving its offline capabilities.
+
+## 📌 Project Status
+
+Preparing for cloud deployment.
