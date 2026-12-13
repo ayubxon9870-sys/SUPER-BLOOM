@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TREESM PAF AI — SUPER BLOOM</title>
+<style>
+:root {
+  --bg:#071321; --panel:#0d2033; --panel2:#102941;
+  --blue:#168bff; --cyan:#42d9ff; --text:#edf7ff;
+  --muted:#9bb4c9; --border:#21415d; --green:#45e69a;
+  --red:#ff667a; --yellow:#ffd166;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--border);border-radius:9px;padding:10px 13px;background:#153552;color:white}
+button:hover{border-color:var(--cyan);background:#1b4569}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{background:#071a2b;color:white;border:1px solid var(--border);border-radius:9px;padding:11px;width:100%}
+textarea{resize:vertical;min-height:75px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#091a2a;border-right:1px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:10px}
+.brand{font-weight:bold;font-size:19px;color:var(--cyan);line-height:1.4;margin-bottom:10px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:normal}
+.nav{width:100%;text-align:left;background:transparent;border-color:transparent}
+.nav.active{background:#123b5b;border-color:#28618b}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:65px;padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#091a2a}
+.status{font-size:12px;color:var(--green)}
+.content{padding:24px;max-width:1200px;width:100%;margin:auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:27px;margin:0 0 8px}h2{font-size:19px;margin:0 0 13px}
+p,.muted{color:var(--muted);line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.pill{display:inline-block;border:1px solid var(--border);padding:5px 9px;border-radius:20px;color:var(--cyan);font-size:12px}
+#messages{height:48vh;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:85%;padding:13px 15px;border-radius:13px;white-space:pre-wrap;line-height:1.5}
+.user{align-self:flex-end;background:#124a78}
+.assistant{align-self:flex-start;background:#132b40;border:1px solid var(--border)}
+.composer{display:flex;gap:9px;margin-top:12px}
+.composer textarea{min-height:52px;max-height:150px}
+.primary{background:#0876d1;border-color:#168bff}
+.danger{border-color:#85404a;color:#ff9aa7}
+.good{color:var(--green)}.warn{color:var(--yellow)}
+.list-item{padding:11px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;justify-content:space-between}
+.list-item span{overflow-wrap:anywhere}
+.avatar{font-size:55px;text-align:center;padding:14px}
+.big-status{text-align:center;font-size:22px;color:var(--cyan);font-weight:bold}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+body.lighting-soft{background:#15243a}
+body.lighting-bright{background:#102d42}
+body.lighting-dream{background:#17152f}
+body.sleeping{filter:saturate(.55)}
+@media(max-width:750px){
+ .app{display:block}.sidebar{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px}
+ .brand{grid-column:1/-1}.sidebar-bottom{display:none}.nav{font-size:12px;padding:8px}
+ .content{padding:14px}#messages{height:42vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">✦ SUPER BLOOM<small>TREESM PAF AI HELPER</small></div>
+  <button class="nav active" data-page="home">⌂ Welcome</button>
+  <button class="nav" data-page="chat">✧ Chat</button>
+  <button class="nav" data-page="history">◷ History</button>
+  <button class="nav" data-page="sleep">☾ Sleep & Wake</button>
+  <button class="nav" data-page="dreams">☁ Dreams</button>
+  <button class="nav" data-page="feelings">♡ Feelings</button>
+  <button class="nav" data-page="projects">▣ Projects</button>
+  <button class="nav" data-page="memory">▤ Memory</button>
+  <button class="nav" data-page="voice">♫ Voice</button>
+  <button class="nav" data-page="control">⚙ Control Center</button>
+  <button class="nav" data-page="models">◈ Models</button>
+  <button class="nav" data-page="plugins">⊞ Plugins</button>
+  <button class="nav" data-page="files">▧ Files</button>
+  <button class="nav" data-page="group">◎ AI Group Chat</button>
+  <button class="nav" data-page="settings">☷ Settings</button>
+  <div class="sidebar-bottom">LOCAL MODE · Designed for offline use</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <strong id="pageTitle">Welcome to SUPER BLOOM</strong>
+  <span class="status" id="connectionStatus">● LOCAL APP</span>
+</header>
+
+<div class="content">
+
+<section class="page active" id="home">
+  <div class="card">
+    <div class="avatar" id="homeAvatar">🌸</div>
+    <h1 style="text-align:center">Welcome to SUPER BLOOM</h1>
+    <p style="text-align:center">Your local AI helper. Your conversations and personal settings stay in this browser.</p>
+    <div class="big-status" id="homeMood">AWAKE</div>
+    <p style="text-align:center" id="welcomeMessage">Bloom is ready when you are.</p>
+    <div class="row">
+      <button class="primary" onclick="newChat();showPage('chat')">＋ New Conversation</button>
+      <button onclick="showPage('sleep')">☾ Sleep Controls</button>
+      <button onclick="showPage('control')">⚙ Control Center</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Local AI</h2><p id="modelStatus">Configured model: llama3.2:3b</p><span class="pill">Ollama connection</span></div>
+    <div class="card"><h2>Bloom's Mood</h2><p id="moodSummary">Happy and ready.</p></div>
+    <div class="card"><h2>Dream Journal</h2><p id="dreamCount">0 saved dreams</p><button onclick="showPage('dreams')">Open Dreams</button></div>
+    <div class="card"><h2>System Health</h2><p id="healthSummary">Local interface running.</p><button onclick="runSelfCheck()">Run Self-Check</button></div>
+  </div>
+</section>
+
+<section class="page" id="chat">
+  <h1>Bloom Chat</h1>
+  <p>Messages are sent to your local Flask app and Ollama.</p>
+  <div class="card">
+    <div class="row">
+      <span class="pill">LOCAL MODEL: llama3.2:3b</span>
+      <button onclick="newChat()">＋ New Chat</button>
+      <button onclick="saveCurrentChat()">Save Chat</button>
+    </div>
+    <div id="messages"></div>
+    <div class="composer">
+      <textarea id="chatInput" placeholder="Message Bloom..." onkeydown="handleEnter(event)"></textarea>
+      <button class="primary" id="sendButton" onclick="sendMessage()">Send</button>
+    </div>
+    <p class="small" id="chatNotice">Ready. Normal local chat does not require Wi-Fi.</p>
+  </div>
+</section>
+
+<section class="page" id="history">
+  <h1>Conversation History</h1>
+  <input id="historySearch" placeholder="Search saved conversations..." oninput="renderHistory()">
+  <div class="card" id="historyList"></div>
+</section>
+
+<section class="page" id="sleep">
+  <h1>Sleep & Wake System</h1>
+  <div class="card">
+    <div class="avatar" id="sleepAvatar">🌸</div>
+    <div class="big-status" id="sleepStatus">AWAKE</div>
+    <p id="sleepDescription" style="text-align:center">Bloom is awake and ready.</p>
+    <div class="row">
+      <button class="primary" id="sleepButton" onclick="goToSleep()">☾ Put Bloom to Sleep</button>
+      <button id="wakeButton" onclick="wakeBloom()" disabled>☀ Wake Bloom Up</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Wake-up animations</h2>
+    <p>Every wake-up randomly chooses one of the four selected animations.</p>
+    <div class="grid">
+      <span class="pill">Gentle — slow wake</span><span class="pill">Quick — active wake</span>
+      <span class="pill">Mechanical — startup</span><span class="pill">Magical — sparkles</span>
+    </div>
+    <p id="wakeAnimationResult" class="good"></p>
+  </div>
+</section>
+
+<section class="page" id="dreams">
+  <h1>Dream Journal</h1>
+  <p>Dream entries are stored locally in this browser.</p>
+  <div class="card">
+    <button class="primary" onclick="createDream()">Generate a Dream Entry</button>
+    <div id="dreamList"></div>
+  </div>
+</section>
+
+<section class="page" id="feelings">
+  <h1>Emotion Controller</h1>
+  <div class="card">
+    <div class="avatar" id="emotionAvatar">🌸</div>
+    <div class="big-status" id="emotionName">Happy</div>
+    <p id="emotionDescription" style="text-align:center">Bloom is feeling ready to help.</p>
+    <div class="grid">
+      <button onclick="setMood('Happy')">😊 Happy</button>
+      <button onclick="setMood('Curious')">🔎 Curious</button>
+      <button onclick="setMood('Excited')">✨ Excited</button>
+      <button onclick="setMood('Calm')">🌿 Calm</button>
+      <button onclick="setMood('Sleepy')">😴 Sleepy</button>
+      <button onclick="setMood('Focused')">🎯 Focused</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="projects">
+  <h1>Project Workspace</h1>
+  <div class="card">
+    <div class="row"><input id="projectName" placeholder="New project name"><button class="primary" onclick="addProject()">Create Project</button></div>
+    <div id="projectList"></div>
+  </div>
+</section>
+
+<section class="page" id="memory">
+  <h1>Local Memory</h1>
+  <p>These notes are saved in your browser. They are not automatically sent to Ollama as permanent model memory.</p>
+  <div class="card">
+    <textarea id="memoryInput" placeholder="Write a memory note to keep in this browser..."></textarea>
+    <button class="primary" onclick="saveMemory()">Save Memory Note</button>
+    <div id="memoryList"></div>
+  </div>
+</section>
+
+<section class="page" id="voice">
+  <h1>Voice System</h1>
+  <div class="card">
+    <h2>Read Aloud</h2>
+    <div class="row">
+      <select id="voiceSelect"></select>
+      <select id="voiceSpeed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select>
+    </div>
+    <div class="row">
+      <button class="primary" onclick="readLastReply()">▶ Read Last Reply</button>
+      <button onclick="speechSynthesis.pause()">Pause</button>
+      <button onclick="speechSynthesis.resume()">Resume</button>
+      <button onclick="speechSynthesis.cancel()">Stop</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Microphone / Speech to Text</h2>
+    <p id="speechSupport">Checking browser speech support...</p>
+    <div class="row"><select id="speechLanguage"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select><button class="primary" onclick="startListening()">🎙 Start Listening</button></div>
+    <textarea id="speechResult" placeholder="Recognized speech appears here..."></textarea>
+    <button onclick="document.getElementById('chatInput').value=document.getElementById('speechResult').value;showPage('chat')">Use in Chat</button>
+    <p class="small">Speech support depends on your browser and installed system voices. Some browsers may require internet for recognition.</p>
+  </div>
+</section>
+
+<section class="page" id="control">
+  <h1>Bloom Control Center</h1>
+  <div class="grid">
+    <div class="card"><h2>System State</h2><p id="controlState">AWAKE</p><button onclick="runSelfCheck()">Self-Check</button></div>
+    <div class="card"><h2>Lighting Controller</h2><select id="lightingMode" onchange="setLighting(this.value)"><option value="normal">Normal</option><option value="soft">Soft</option><option value="bright">Bright</option><option value="dream">Dream</option></select></div>
+    <div class="card"><h2>Sound Controller</h2><label><input type="checkbox" id="soundEnabled" checked style="width:auto"> Enable interface sounds</label><button onclick="playWakeSound()">Test Sound</button></div>
+    <div class="card"><h2>Overload Protection</h2><p id="overloadState" class="good">Protection active</p><button onclick="clearOverload()">Clear Warnings</button></div>
+    <div class="card"><h2>Recovery Controller</h2><p>Recover the interface if a local feature stops responding.</p><button onclick="recoverSystem()">Recover Interface</button></div>
+    <div class="card"><h2>Self-Checking Engine</h2><p id="selfCheckResult">No check run yet.</p><button onclick="runSelfCheck()">Run Check</button></div>
+  </div>
+</section>
+
+<section class="page" id="models">
+  <h1>AI Model Center</h1>
+  <div class="card">
+    <h2>Configured Local Model</h2>
+    <p>llama3.2:3b</p><span class="pill">Configured in app.py</span>
+    <p>Your current backend uses this model. Changing the label here cannot change the model until the backend supports model selection.</p>
+    <button onclick="testAI()">Test Ollama Connection</button>
+    <p id="modelTestResult"></p>
+  </div>
+</section>
+
+<section class="page" id="plugins">
+  <h1>Plugin Marketplace</h1>
+  <p>Plugin connection status. These integrations are not installed just by displaying this page.</p>
+  <div class="grid">
+    <div class="card"><h2>Web Search</h2><p>Requires an internet connection and a search integration.</p><span class="pill">Not connected</span></div>
+    <div class="card"><h2>Data Analytics</h2><p>Local file analysis can be added separately.</p><span class="pill">Not connected</span></div>
+    <div class="card"><h2>Aviation Tools</h2><p>Requires a compatible aviation data provider.</p><span class="pill">Not connected</span></div>
+  </div>
+</section>
+
+<section class="page" id="files">
+  <h1>Local Files</h1>
+  <div class="card">
+    <input type="file" id="filePicker" multiple>
+    <div id="fileList"></div>
+    <p class="small">Files selected here are listed in this page. They are not uploaded to Ollama or permanently stored by this interface.</p>
+  </div>
+</section>
+
+<section class="page" id="group">
+  <h1>SUPER BLOOM GROUP CHAT</h1>
+  <div class="card">
+    <p>Participants: Pilot · Bloom · ChatGPT · Gemini</p>
+    <p>Bloom can chat with your configured local Ollama model. ChatGPT and Gemini are external services and require their own authorized integrations and internet access.</p>
+    <div class="pill">Bloom: Local AI</div>
+    <div class="pill">ChatGPT: Not connected</div>
+    <div class="pill">Gemini: Not connected</div>
+    <p class="small">No external invitations are sent from this page.</p>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <h1>Settings</h1>
+  <div class="card">
+    <h2>Personalization</h2>
+    <label>Bloom's display name<input id="displayName" value="Bloom"></label>
+    <label style="display:block;margin-top:12px">Welcome message<textarea id="customWelcome">Bloom is ready when you are.</textarea></label>
+    <button class="primary" onclick="saveSettings()">Save Settings</button>
+  </div>
+  <div class="card">
+    <h2>Data</h2>
+    <button onclick="exportData()">Export Local Data</button>
+    <button class="danger" onclick="clearLocalData()">Clear Local Data</button>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const STORAGE = {
+  chats:"sb_chats_v2", dreams:"sb_dreams_v2", projects:"sb_projects_v2",
+  memories:"sb_memories_v2", settings:"sb_settings_v2", mood:"sb_mood_v2"
+};
+
+let messages = [];
+let lastReply = "";
+let isSleeping = false;
+let requestRunning = false;
+let overloadCount = 0;
+let currentMood = localStorage.getItem(STORAGE.mood) || "Happy";
+
+function readStore(key, fallback=[]) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    showOverload("Browser storage is full or unavailable.");
+    return false;
+  }
+}
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  $("pageTitle").textContent = name==="home" ? "Welcome to SUPER BLOOM" : name.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase());
+  if(name==="history") renderHistory();
+  if(name==="dreams") renderDreams();
+  if(name==="projects") renderProjects();
+  if(name==="memory") renderMemories();
+  if(name==="feelings") updateMoodUI();
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function updateMoodUI() {
+  const faces={Happy:"😊",Curious:"🔎",Excited:"✨",Calm:"🌿",Sleepy:"😴",Focused:"🎯"};
+  const descriptions={
+    Happy:"Bloom is feeling cheerful and ready to help.",
+    Curious:"Bloom is curious and ready to explore ideas.",
+    Excited:"Bloom is feeling energetic.",
+    Calm:"Bloom is calm and steady.",
+    Sleepy:"Bloom is sleepy and resting.",
+    Focused:"Bloom is focused on the task."
+  };
+  $("emotionName").textContent=currentMood;
+  $("emotionAvatar").textContent=faces[currentMood]||"🌸";
+  $("emotionDescription").textContent=descriptions[currentMood]||"";
+  $("homeMood").textContent=isSleeping?"SLEEPING":currentMood.toUpperCase();
+  $("homeAvatar").textContent=isSleeping?"😴":faces[currentMood]||"🌸";
+  $("moodSummary").textContent=descriptions[currentMood]||currentMood;
+  $("controlState").textContent=isSleeping?"SLEEPING":"AWAKE";
+}
+function setMood(mood) {
+  currentMood=mood;
+  localStorage.setItem(STORAGE.mood,mood);
+  updateMoodUI();
+  playTone(520,0.08);
+}
+function goToSleep() {
+  if(isSleeping)return;
+  isSleeping=true;
+  currentMood="Sleepy";
+  document.body.classList.add("sleeping");
+  $("sleepStatus").textContent="SLEEPING";
+  $("sleepAvatar").textContent="😴";
+  $("sleepDescription").textContent="Bloom is resting. Conversations and local data are preserved.";
+  $("sleepButton").disabled=true;
+  $("wakeButton").disabled=false;
+  $("welcomeMessage").textContent="Bloom is sleeping.";
+  $("chatNotice").textContent="Bloom is sleeping. Wake Bloom to continue chatting.";
+  $("sendButton").disabled=true;
+  updateMoodUI();
+  playTone(330,0.18);
+}
+function wakeBloom() {
+  if(!isSleeping)return;
+  isSleeping=false;
+  document.body.classList.remove("sleeping");
+  const animations=[
+    {name:"Gentle",face:"🌸",text:"Bloom slowly opens her eyes and stretches."},
+    {name:"Quick",face:"😊",text:"Bloom wakes up quickly and is ready to go!"},
+    {name:"Mechanical",face:"⚡",text:"SYSTEM STARTUP... Bloom's systems are online."},
+    {name:"Magical",face:"✨",text:"Sparkles appear as Bloom wakes up!"}
+  ];
+  const chosen=animations[Math.floor(Math.random()*animations.length)];
+  $("sleepStatus").textContent="WAKING UP...";
+  $("sleepAvatar").textContent=chosen.face;
+  $("sleepDescription").textContent=chosen.text;
+  $("wakeAnimationResult").textContent="Selected animation: "+chosen.name;
+  playWakeSound();
+  setTimeout(()=>{
+    $("sleepStatus").textContent="AWAKE";
+    $("sleepDescription").textContent="Bloom is awake and ready.";
+    $("sleepButton").disabled=false;
+    $("wakeButton").disabled=true;
+    $("sendButton").disabled=false;
+    $("chatNotice").textContent="Bloom is awake. Local chat is ready.";
+    $("welcomeMessage").textContent="Bloom is awake and ready when you are.";
+    currentMood="Happy";
+    localStorage.setItem(STORAGE.mood,currentMood);
+    updateMoodUI();
+  },chosen.name==="Quick"?350:1300);
+}
+function playTone(frequency=500,duration=0.12) {
+  if(!$("soundEnabled")?.checked)return;
+  try {
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+    oscillator.frequency.value=frequency;
+    gain.gain.value=0.035;
+    oscillator.connect(gain);gain.connect(ctx.destination);
+    oscillator.start();gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+    oscillator.stop(ctx.currentTime+duration);
+    oscillator.onended=()=>ctx.close();
+  } catch {}
+}
+function playWakeSound(){playTone(660,0.12);setTimeout(()=>playTone(880,0.14),150)}
+function setLighting(mode) {
+  document.body.classList.remove("lighting-soft","lighting-bright","lighting-dream");
+  if(mode!=="normal")document.body.classList.add("lighting-"+mode);
+  localStorage.setItem("sb_lighting",mode);
+}
+function createDream() {
+  const scenes=[
+    "Bloom explored a peaceful garden filled with glowing flowers.",
+    "Bloom travelled through a quiet sky full of stars.",
+    "Bloom discovered a friendly little robot in a colorful city.",
+    "Bloom visited a floating library filled with interesting stories.",
+    "Bloom explored a magical forest with glowing pathways."
+  ];
+  const dream={id:Date.now(),date:new Date().toLocaleString(),text:scenes[Math.floor(Math.random()*scenes.length)]};
+  const dreams=readStore(STORAGE.dreams);dreams.unshift(dream);
+  if(writeStore(STORAGE.dreams,dreams)){renderDreams();$("dreamCount").textContent=dreams.length+" saved dreams";}
+}
+function renderDreams() {
+  const dreams=readStore(STORAGE.dreams);
+  $("dreamCount").textContent=dreams.length+" saved dreams";
+  $("dreamList").innerHTML=dreams.length?"":"<p>No dreams saved yet.</p>";
+  dreams.forEach(d=>{
+    const div=document.createElement("div");div.className="list-item";
+    const span=document.createElement("span");span.textContent=d.date+" — "+d.text;
+    const btn=document.createElement("button");btn.textContent="Delete";btn.onclick=()=>{writeStore(STORAGE.dreams,dreams.filter(x=>x.id!==d.id));renderDreams()};
+    div.append(span,btn);$("dreamList").append(div);
+  });
+}
+function addProject() {
+  const name=$("projectName").value.trim();if(!name)return;
+  const projects=readStore(STORAGE.projects);projects.unshift({id:Date.now(),name,created:new Date().toLocaleString()});
+  writeStore(STORAGE.projects,projects);$("projectName").value="";renderProjects();
+}
+function renderProjects() {
+  const projects=readStore(STORAGE.projects);$("projectList").innerHTML="";
+  projects.forEach(p=>{
+    const div=document.createElement("div");div.className="list-item";
+    const span=document.createElement("span");span.textContent=p.name+" · "+p.created;
+    const btn=document.createElement("button");btn.textContent="Delete";btn.onclick=()=>{writeStore(STORAGE.projects,projects.filter(x=>x.id!==p.id));renderProjects()};
+    div.append(span,btn);$("projectList").append(div);
+  });
+}
+function saveMemory() {
+  const note=$("memoryInput").value.trim();if(!note)return;
+  const memories=readStore(STORAGE.memories);memories.unshift({id:Date.now(),note,date:new Date().toLocaleString()});
+  writeStore(STORAGE.memories,memories);$("memoryInput").value="";renderMemories();
+}
+function renderMemories() {
+  const memories=readStore(STORAGE.memories);$("memoryList").innerHTML="";
+  memories.forEach(m=>{
+    const div=document.createElement("div");div.className="list-item";
+    const span=document.createElement("span");span.textContent=m.note+" · "+m.date;
+    const btn=document.createElement("button");btn.textContent="Delete";btn.onclick=()=>{writeStore(STORAGE.memories,memories.filter(x=>x.id!==m.id));renderMemories()};
+    div.append(span,btn);$("memoryList").append(div);
+  });
+}
+function addMessage(role,content) {
+  const div=document.createElement("div");div.className="message "+role;div.textContent=content;
+  $("messages").append(div);$("messages").scrollTop=$("messages").scrollHeight;
+}
+function newChat() {
+  messages=[];lastReply="";$("messages").innerHTML="";
+  addMessage("assistant","Hello! I'm Bloom. What would you like to work on?");
+}
+function handleEnter(event) {
+  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}
+}
+async function sendMessage() {
+  if(isSleeping||requestRunning)return;
+  const input=$("chatInput"),text=input.value.trim();if(!text)return;
+  if(messages.length>=40){showOverload("Conversation limit reached. Save this chat and start a new one.");return}
+  messages.push({role:"user",content:text});addMessage("user",text);input.value="";
+  requestRunning=true;$("sendButton").disabled=true;
+  $("chatNotice").textContent="Bloom is thinking...";
+  try {
+    const response=await fetch("/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.reply||"Local AI request failed.");
+    const reply=data.reply||"Bloom returned an empty response.";
+    messages.push({role:"assistant",content:reply});lastReply=reply;
+    addMessage("assistant",reply);setMood("Focused");
+    $("chatNotice").textContent="Reply received from your local AI.";
+    autosaveChat();
+  } catch(error) {
+    const errorText="Connection error: "+error.message;
+    addMessage("assistant",errorText);
+    $("chatNotice").textContent="Check that Flask and Ollama are running.";
+    showOverload(errorText);
+  } finally {
+    requestRunning=false;$("sendButton").disabled=isSleeping;
+  }
+}
+function getChats(){return readStore(STORAGE.chats)}
+function autosaveChat() {
+  if(!messages.length)return;
+  const chats=getChats();let item=chats.find(c=>c.active);
+  if(!item){item={id:Date.now(),title:messages.find(m=>m.role==="user")?.content.slice(0,45)||"New Chat",date:new Date().toLocaleString(),messages:[]};chats.unshift(item)}
+  item.messages=messages;item.date=new Date().toLocaleString();writeStore(STORAGE.chats,chats);
+}
+function saveCurrentChat(){autosaveChat();renderHistory();$("chatNotice").textContent="Conversation saved in this browser."}
+function renderHistory() {
+  const query=($("historySearch").value||"").toLowerCase();
+  const chats=getChats().filter(c=>(c.title+" "+JSON.stringify(c.messages)).toLowerCase().includes(query));
+  $("historyList").innerHTML="";
+  if(!chats.length){$("historyList").textContent="No saved conversations found.";return}
+  chats.forEach(c=>{
+    const div=document.createElement("div");div.className="list-item";
+    const span=document.createElement("span");span.textContent=c.title+" · "+c.date;
+    const open=document.createElement("button");open.textContent="Open";open.onclick=()=>openChat(c.id);
+    const rename=document.createElement("button");rename.textContent="Rename";rename.onclick=()=>{const n=prompt("Conversation name:",c.title);if(n){c.title=n;writeStore(STORAGE.chats,getChats().map(x=>x.id===c.id?c:x));renderHistory()}};
+    const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>{writeStore(STORAGE.chats,getChats().filter(x=>x.id!==c.id));renderHistory()};
+    div.append(span,open,rename,del);$("historyList").append(div);
+  });
+}
+function openChat(id) {
+  const c=getChats().find(x=>x.id===id);if(!c)return;
+  messages=c.messages||[];$("messages").innerHTML="";
+  messages.forEach(m=>addMessage(m.role,m.content));showPage("chat");
+}
+function showOverload(message) {
+  overloadCount++;$("overloadState").textContent="Warning: "+message;
+  $("overloadState").className="warn";
+  if(overloadCount>=3)$("chatNotice").textContent="Protection paused repeated requests. Wait before trying again.";
+}
+function clearOverload(){overloadCount=0;$("overloadState").textContent="Protection active";$("overloadState").className="good"}
+function recoverSystem() {
+  requestRunning=false;$("sendButton").disabled=isSleeping;
+  $("chatNotice").textContent="Interface recovered. Your saved browser data was preserved.";
+  clearOverload();updateMoodUI();
+}
+async function runSelfCheck() {
+  const checks=[];
+  checks.push("Interface: OK");
+  try{localStorage.setItem("sb_test","1");localStorage.removeItem("sb_test");checks.push("Browser storage: OK")}
+  catch{checks.push("Browser storage: ERROR")}
+  try {
+    const r=await fetch("/",{method:"GET"});
+    checks.push("Local Flask server: "+(r.ok?"OK":"ERROR "+r.status));
+  } catch {checks.push("Local Flask server: NOT REACHABLE")}
+  $("selfCheckResult").textContent=checks.join(" · ");
+  $("healthSummary").textContent=checks.join(" · ");
+}
+async function testAI() {
+  $("modelTestResult").textContent="Testing local AI...";
+  try {
+    const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Reply with the word READY."}]})});
+    const d=await r.json();$("modelTestResult").textContent=r.ok?"Ollama replied: "+d.reply:"AI error: "+(d.reply||r.status);
+  } catch(e){$("modelTestResult").textContent="Cannot reach local app: "+e.message}
+}
+function readLastReply() {
+  if(!lastReply){$("speechSupport").textContent="There is no reply to read yet.";return}
+  if(!("speechSynthesis" in window)){ $("speechSupport").textContent="Speech synthesis is not supported.";return}
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(lastReply);
+  const voices=speechSynthesis.getVoices();
+  const chosen=voices[$("voiceSelect").selectedIndex];
+  if(chosen)utterance.voice=chosen;
+  utterance.rate=Number($("voiceSpeed").value);
+  speechSynthesis.speak(utterance);
+}
+function loadVoices() {
+  if(!("speechSynthesis" in window))return;
+  const select=$("voiceSelect");select.innerHTML="";
+  speechSynthesis.getVoices().forEach((v,i)=>{
+    const option=document.createElement("option");option.value=i;option.textContent=v.name+" ("+v.lang+")";select.append(option);
+  });
+}
+function startListening() {
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){$("speechSupport").textContent="Speech recognition is not supported by this browser.";return}
+  const recognition=new Recognition();recognition.lang=$("speechLanguage").value;
+  recognition.interimResults=false;
+  recognition.onresult=e=>$("speechResult").value=e.results[0][0].transcript;
+  recognition.onerror=e=>$("speechSupport").textContent="Microphone error: "+e.error;
+  recognition.onstart=()=>$("speechSupport").textContent="Listening...";
+  recognition.onend=()=>$("speechSupport").textContent="Listening stopped.";
+  recognition.start();
+}
+function saveSettings() {
+  const settings={name:$("displayName").value,welcome:$("customWelcome").value};
+  writeStore(STORAGE.settings,settings);
+  $("welcomeMessage").textContent=settings.welcome;
+  alert("Settings saved locally.");
+}
+function exportData() {
+  const data={chats:getChats(),dreams:readStore(STORAGE.dreams),projects:readStore(STORAGE.projects),memories:readStore(STORAGE.memories),settings:readStore(STORAGE.settings),mood:currentMood};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="super-bloom-local-data.json";a.click();URL.revokeObjectURL(a.href);
+}
+function clearLocalData() {
+  if(!confirm("This deletes saved chats, dreams, projects, memory notes and settings from this browser. Continue?"))return;
+  Object.values(STORAGE).forEach(k=>localStorage.removeItem(k));
+  messages=[];newChat();renderHistory();renderDreams();renderProjects();renderMemories();
+  alert("Local browser data cleared.");
+}
+$("filePicker").addEventListener("change",()=>{
+  $("fileList").innerHTML="";
+  [...$("filePicker").files].forEach(f=>{
+    const div=document.createElement("div");div.className="list-item";
+    div.textContent=f.name+" · "+Math.round(f.size/1024)+" KB";$("fileList").append(div);
+  });
+});
+function loadSettings() {
+  const s=readStore(STORAGE.settings,{});
+  if(s.name)$("displayName").value=s.name;
+  if(s.welcome){$("customWelcome").value=s.welcome;$("welcomeMessage").textContent=s.welcome}
+  const light=localStorage.getItem("sb_lighting")||"normal";
+  $("lightingMode").value=light;setLighting(light);
+}
+function init() {
+  loadSettings();loadVoices();
+  if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=loadVoices;
+  $("speechSupport").textContent=(window.SpeechRecognition||window.webkitSpeechRecognition)?"Speech recognition available in this browser.":"Speech recognition unavailable in this browser.";
+  updateMoodUI();renderDreams();renderProjects();renderMemories();renderHistory();
+  newChat();
+  $("connectionStatus").textContent="● LOCAL INTERFACE";
+}
+init();
+</script>
+</body>
+</html>
